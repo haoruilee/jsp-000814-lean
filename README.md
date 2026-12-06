@@ -42,14 +42,18 @@ Both theorems depend only on the three standard Lean 4 axioms (`propext`, `Class
 
 ### Fast Build (with upstream prebuilt caches)
 ```bash
-lake resolve-deps
-bash .lake/packages/FormalPapers/scripts/fetch_lake_cache.sh --root . --unpack-deps
+lake exe cache get
 lake build
 ```
-To build everything from source without prebuilt caches, omit the `fetch_lake_cache.sh` line and run `lake build`.
+To bulk-unpack `PaperLib` `.olean` archives upfront as well, run `lake exe cache get --unpack-deps && lake build`. To build everything from source without prebuilt caches, run `lake build --no-cache`.
 
-### Axiom & Kernel Verification
+### Axiom, Linter & Semantic-Bridge Verification
 ```bash
+lake exe axioms --root JSP000814
+lake exe runLinter --no-build JSP000814.Main
+lake exe module-system JSP000814.Main
+lake env lean --trust=0 JSP000814.lean
+lake env lean --trust=0 verification/SemanticBridge.lean
 lake env lean --stdin <<'EOF'
 import JSP000814
 #check @Erdos981.erdos_981.variants.first_time

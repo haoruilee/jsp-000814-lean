@@ -8,17 +8,22 @@ At proof commit **`07fe69184e578dd34708b0a401f968349eb13534`** (`https://github.
 1. **First-passage balance range** (`Erdos981.erdos_981.variants.first_time` / `JSP000814.erdos_981_first_time`, Tang and Zhang 2025, [`arXiv:2512.24631`](https://arxiv.org/abs/2512.24631), `[TaZh25]`), and
 2. **Eventual balance range** (`Erdos981.erdos_981` / `JSP000814.erdos_981`, Elliott 1969, *Indag. Math.* 31, 164–171, `[El69]`).
 
-All modules build cleanly without modification, pass `--trust=0` elaboration/import checking, pass the `skills/lean-verify/scripts/audit.py` target-scoped check from `TheJustinSunPrize/awards` (`f6ef7124a8569d2549c2614c6cf64e8da9b32d5e`), and depend exclusively on the three standard Lean 4 axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All modules build cleanly without modification (`lake exe cache get && lake build`), pass `--trust=0` elaboration/import checking, pass `lake exe axioms --root JSP000814` (280 local declarations and 11,594 dependency modules audited with 0 duplicate declarations and 0 megatheorems), pass `lake exe runLinter --no-build JSP000814.Main` and `lake exe module-system JSP000814.Main`, pass the `skills/lean-verify/scripts/audit.py` target-scoped check from `TheJustinSunPrize/awards` (`f6ef7124a8569d2549c2614c6cf64e8da9b32d5e`), pass the standalone classical statement bridge `verification/SemanticBridge.lean`, and depend exclusively on the three standard Lean 4 axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+*(Note: commits after `07fe69184e578dd34708b0a401f968349eb13534` update only `README.md` and `verification/` documentation/bridge checks; every proof file `JSP000814.lean` and `JSP000814/*.lean`, `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json` remain bit-for-bit identical to proof commit `07fe69184e578dd34708b0a401f968349eb13534`.)*
 
 ## Explicit Conclusions
 
 1. **Does the proof address the specified original problem?** **Yes.**
    - Catalog entry `JSP-000814` asks: *"For quadratic-character partial sums, what is the average initial range needed to reach the specified relative balance, over primes?"* and cites both `[El69]` (eventual balance threshold $f_\varepsilon(p)$) and `[TaZh25]` (first-passage balance threshold $f'_\varepsilon(p)$).
    - `Erdos981.Erdos981Property`, `Erdos981.f`, `Erdos981.f'`, `Erdos981.erdos_981`, and `Erdos981.erdos_981.variants.first_time` in `JSP000814/Main.lean` match `FormalConjectures/ErdosProblems/981.lean` (`google-deepmind/formal-conjectures` commit `e1528c85e79cbeb98f16943eeef9079c068c79e7`) definitionally (`rfl`), quantifying over all $\varepsilon > 0$ (`(ε : ℝ) (hε : 0 < ε)`) and establishing `∃ c > (0 : ℝ), Tendsto (fun x ↦ (∑ p : Nat.primesBelow ⌈x⌉₊, ...) * log x / x) atTop (𝓝 c)`.
+   - In addition, `verification/SemanticBridge.lean` (`lake env lean --trust=0 verification/SemanticBridge.lean`, exit code 0) machine-checks without modifying any proof file that Commit `07fe69184e578dd34708b0a401f968349eb13534`'s `Erdos981.erdos_981.variants.first_time` and `Erdos981.erdos_981` also imply—with the exact same positive constants $c > 0$—the classical odd-prime $p \le x$ formulations (`tang_zhang_classical_odd_primes_le` and `elliott_classical_odd_primes_le`) stated directly with Mathlib's `legendreSym p n` and explicit `1 ≤ ℓ` / `1 ≤ m` bounds as written in `[TaZh25]` Theorem 1.1 and `[El69]` Conjecture 1.1.
 2. **Did the specified commit actually pass verification?** **Yes.**
    - Checked exact proof commit: `07fe69184e578dd34708b0a401f968349eb13534`.
-   - `lake build` succeeded across all 19,200 jobs with 0 errors and 0 warnings.
-   - `lake env lean --trust=0 JSP000814.lean` exited with code 0.
+   - `lake exe cache get && lake build` succeeded across all 19,200 jobs with 0 errors and 0 warnings.
+   - `lake env lean --trust=0 JSP000814.lean` and `lake env lean --trust=0 verification/SemanticBridge.lean` exited with code 0.
+   - `lake exe axioms --root JSP000814` audited all 5 local modules (280 declarations) and 11,594 dependency modules with 0 duplicate declarations, 0 megatheorems, and `axioms-used: ["propext","Classical.choice","Quot.sound"]`.
+   - `lake exe runLinter --no-build JSP000814.Main` and `lake exe module-system JSP000814.Main` exited with code 0.
    - `skills/lean-verify/scripts/audit.py` (`TheJustinSunPrize/awards` commit `f6ef7124a8569d2549c2614c6cf64e8da9b32d5e`) verified all four exported target declarations (`Erdos981.erdos_981.variants.first_time`, `Erdos981.erdos_981`, `JSP000814.erdos_981_first_time`, `JSP000814.erdos_981`) with `status = "standard_axioms_only"` and zero issues.
 3. **Does it fully solve the original problem?** **Yes.**
    - All positive $\varepsilon \in \mathbb{R}$ are covered (`0 < ε ≤ 1` via three-regime fourth-moment + dyadic grid + finite prime-character equidistribution; `ε > 1` via $f_\varepsilon(p) = f'_\varepsilon(p) = 1$ for every odd prime $p$).
